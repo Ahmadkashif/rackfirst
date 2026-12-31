@@ -1,5 +1,5 @@
 import { api } from "@/server/api";
-import { deleteFile } from "@/server/files";
+import { deleteFile, fileInUse } from "@/server/files";
 import { Oops } from "@/server/errors";
 import { assertRoom } from "@/server/plans";
 import { areaOf } from "@/engine/shapes";
@@ -20,6 +20,8 @@ export const PATCH = api(async ({ ws, params, body }) => {
 export const DELETE = api(({ ws, params }) => {
   const p = ws.data.get<Piece>("piece", params.id, "That piece");
   if (p.status === "used") throw new Oops(409, `${p.code} was cut, so its record stays. Undo that layout first.`);
-  ws.data.remove("piece", p.id); if (p.photo_id) { try { deleteFile(ws.id, p.photo_id); } catch { /* already gone */ } }
+  ws.data.remove("piece", p.id);
+  // One photo can show several pieces. It goes with the last of them.
+  if (p.photo_id && ws.data.find("file", p.photo_id) && !fileInUse(ws.id, p.photo_id)) deleteFile(ws.id, p.photo_id);
   ws.record("piece.deleted", p.code);
 });
