@@ -1,0 +1,7 @@
+week 1: 60 parts (2.0 sheets of metal), 16 leftovers | new sheets: ours 1, rack by tape 2, no rack 3 | parts from the rack: ours 56, tape 42 | 11 s
+week 2: 63 parts (2.6 sheets of metal), 16 leftovers | new sheets: ours 3, rack by tape 3, no rack 4 | parts from the rack: ours 40, tape 26 | 18 s
+week 3: 60 parts (1.7 sheets of metal), 16 leftovers | new sheets: ours 1, rack by tape 2, no rack 3 | parts from the rack: ours 49, tape 40 | 12 s
+week 4: 61 parts (1.9 sheets of metal), 16 leftovers | new sheets: ours 2, rack by tape 2, no rack 3 | parts from the rack: ours 45, tape 36 | 13 s
+week 5: 60 parts (1.6 sheets of metal), 16 leftovers | new sheets: ours 2, rack by tape 2, no rack 3 | parts from the rack: ours 36, tape 22 | 17 s
+week 6: 62 parts (2.2 sheets of metal), 16 leftovers | new sheets: ours 2, rack by tape 3, no rack 3 | parts from the rack: ours 36, tape 29 | 13 s
+total held out: new sheets ours 11, rack by tape 14, no rack 19; parts from the rack 262 and 195 of 366

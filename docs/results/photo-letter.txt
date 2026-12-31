@@ -1,0 +1,9 @@
+300 made-up photos, paper 279.4 x 215.9 mm, pieces 456 to 1541 mm across. Largest corner error in mm:
+four corners, exact taps           half under 0.7, 9 of 10 under 1.8, worst 140.6
+four corners, taps only            half under 18.7, 9 of 10 under 64.1, worst 167.4
+four corners, edges found          half under 0.2, 9 of 10 under 0.6, worst 140.9
+camera, exact taps                 half under 0.9, 9 of 10 under 2.6, worst 6.3
+camera, edges found                half under 0.3, 9 of 10 under 2.1, worst 8.4
+camera, edges, lens known          half under 0.1, 9 of 10 under 0.4, worst 8.4
+camera, edges, 1 side by tape      half under 0.4, 9 of 10 under 0.8, worst 8.4
+camera, edges, 2 sides by tape     half under 0.4, 9 of 10 under 0.9, worst 8.4
