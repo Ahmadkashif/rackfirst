@@ -1,0 +1,25 @@
+OpTA008C5.txt       35 parts  known best 3  ours 4  one pass 5  as boxes 6
+OpTA028C20.txt      50 parts  known best 3  ours 4  one pass 5  as boxes 6
+OpTB018C20.txt      50 parts  known best 10  ours 13  one pass 14  as boxes 15
+OpTC008C6.txt       42 parts  known best 6  ours 8  one pass 8  as boxes 10
+OpTC028C24.txt      60 parts  known best 6  ours 8  one pass 9  as boxes 11
+OpTF018C10.txt      40 parts  known best 2  ours 3  one pass 4  as boxes 4
+OpTH008C6.txt       42 parts  known best 12  ours 15  one pass 16  as boxes 18
+OpTH028C24.txt      60 parts  known best 12  ours 15  one pass 17  as boxes 18
+OpTL018C10.txt      40 parts  known best 3  ours 4  one pass 5  as boxes 9
+OpTM008C5.txt       45 parts  known best 5  ours 7  one pass 8  as boxes 12
+OpTM028C18.txt      58 parts  known best 5  ours 7  one pass 9  as boxes 14
+OpTO018C10.txt      38 parts  known best 7  ours 9  one pass 11  as boxes 15
+OpTS008C5.txt       17 parts  known best 2  ours 3  one pass 4  as boxes 6
+OpTS028C8.txt       20 parts  known best 2  ours 3  one pass 3  as boxes 5
+OpTT018C15.txt      35 parts  known best 10  ours 13  one pass 13  as boxes 17
+OpTU008C5C5.txt     20 parts  known best 5  ours 8  one pass 8  as boxes 11
+OpTU028C8C15.txt    33 parts  known best 5  ours 8  one pass 8  as boxes 11
+OpTV018C8.txt       18 parts  known best 5  ours 5  one pass 7  as boxes 9
+OpTW008C8.txt       24 parts  known best 4  ours 5  one pass 6  as boxes 6
+OpTW028C12.txt      28 parts  known best 4  ours 5  one pass 6  as boxes 7
+OpTX018C12C10.txt   34 parts  known best 3  ours 4  one pass 5  as boxes 7
+OpTY008C10.txt      40 parts  known best 6  ours 8  one pass 9  as boxes 10
+OpTY028C20.txt      50 parts  known best 6  ours 8  one pass 9  as boxes 12
+OpTZ018C20.txt      60 parts  known best 12  ours 15  one pass 16  as boxes 21
+terashima2 held: 24 jobs, known best 138, ours 182 (1 at the known best), one pass 205, as boxes 260, faults 0, area bound equals known best

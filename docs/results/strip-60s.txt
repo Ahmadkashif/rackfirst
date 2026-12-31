@@ -1,0 +1,10 @@
+albano      24 parts 86.9 87.5 87.5 median 87.5
+dagli       30 parts 85.4 85.4 85.4 median 85.4
+fu          12 parts 89.1 89.5 89.8 median 89.5
+jakobs1     25 parts 89.1 89.1 89.1 median 89.1
+jakobs2     25 parts 80.4 80.4 80.4 median 80.4
+mao         20 parts 82.0 83.0 83.6 median 83.0
+marques     24 parts 88.7 89.3 89.6 median 89.3
+shirts      99 parts 85.8 85.9 86.6 median 85.9
+swim        48 parts 72.0 72.9 73.1 median 72.9
+trousers    64 parts 88.5 89.9 90.0 median 89.9

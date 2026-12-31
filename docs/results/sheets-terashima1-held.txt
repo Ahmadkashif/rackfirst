@@ -1,0 +1,27 @@
+OpTA008.txt         30 parts  known best 3  ours 4  one pass 5  as boxes 5
+OpTA028.txt         30 parts  known best 3  ours 4  one pass 5  as boxes 5
+OpTB018.txt         30 parts  known best 10  ours 11  one pass 13  as boxes 15
+OpTC008.txt         36 parts  known best 6  ours 8  one pass 8  as boxes 10
+OpTC028.txt         36 parts  known best 6  ours 7  one pass 8  as boxes 9
+OpTD018.txt         60 parts  known best 3  ours 4  one pass 5  as boxes 6
+OpTE008.txt         60 parts  known best 3  ours 5  one pass 6  as boxes 11
+OpTE028.txt         60 parts  known best 3  ours 4  one pass 5  as boxes 9
+OpTF018.txt         30 parts  known best 2  ours 3  one pass 3  as boxes 4
+OpTH008.txt         36 parts  known best 12  ours 15  one pass 17  as boxes 17
+OpTH028.txt         36 parts  known best 12  ours 15  one pass 15  as boxes 17
+OpTI018.txt         57 parts  known best 3  ours 4  one pass 4  as boxes 4
+OpTJ008.txt         60 parts  known best 4  ours 5  one pass 6  as boxes 6
+OpTJ028.txt         60 parts  known best 4  ours 5  one pass 6  as boxes 6
+OpTK018.txt         39 parts  known best 6  ours 7  one pass 8  as boxes 10
+OpTL008.txt         30 parts  known best 3  ours 4  one pass 5  as boxes 7
+OpTL028.txt         30 parts  known best 3  ours 4  one pass 5  as boxes 8
+OpTM018.txt         40 parts  known best 5  ours 7  one pass 8  as boxes 12
+OpTN008.txt         60 parts  known best 2  ours 3  one pass 3  as boxes 4
+OpTN028.txt         60 parts  known best 2  ours 3  one pass 3  as boxes 4
+OpTO018.txt         28 parts  known best 7  ours 9  one pass 10  as boxes 12
+OpTP008.txt         56 parts  known best 8  ours 10  one pass 12  as boxes 18
+OpTP028.txt         56 parts  known best 8  ours 10  one pass 11  as boxes 18
+OpTQ018.txt         60 parts  known best 15  ours 20  one pass 25  as boxes 37
+OpTR008.txt         54 parts  known best 9  ours 11  one pass 12  as boxes 15
+OpTR028.txt         54 parts  known best 9  ours 11  one pass 12  as boxes 14
+terashima1 held: 26 jobs, known best 151, ours 193 (0 at the known best), one pass 220, as boxes 283, faults 0, area bound equals known best
