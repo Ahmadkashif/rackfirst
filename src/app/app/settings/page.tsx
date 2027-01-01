@@ -8,6 +8,8 @@ import { env } from "@/server/env";
 import { pageWorkspace } from "@/server/page";
 import { standing, usage } from "@/server/plans";
 import { workspacesOf } from "@/server/workspace";
+import { dayOf } from "@/server/zone";
+import { Zone } from "./zone";
 
 export const metadata: Metadata = { title: "Workspace" };
 
@@ -21,7 +23,7 @@ export default async function Page() {
   const waiting = db().prepare("select id, email, role from invitation where organizationId = ? and status = 'pending' and expiresAt > ? order by createdAt").all(ws.id, new Date().toISOString()) as Invitation[];
   const s = standing(ws.id);
   const others = workspacesOf(ws.userId).filter((w) => w.id !== ws.id);
-  if (ws.sample) return <><h1>Workspace</h1><p>This is a sample workspace. Create an account to invite people and choose a plan.</p></>;
+  if (ws.sample) return <><h1>Workspace</h1><p>This is a sample workspace. Create an account to invite people and choose a plan.</p><Zone ws={ws} /></>;
   const NAMES: Record<string, string> = { members: "People", storageMb: "Photos, MB", pieces: "Pieces on the rack" };
   return (
     <>
@@ -50,7 +52,7 @@ export default async function Page() {
         <div>
           <section className="block" aria-labelledby="plan">
             <h2 id="plan">{s.plan.name}{s.state === "ended" && ", ended"}</h2>
-            {s.state === "trial" && s.billing && <p>Until <When at={s.trialEndsAt} day />.</p>}
+            {s.state === "trial" && s.billing && <p>Until <When at={dayOf(ws, s.trialEndsAt)} day />.</p>}
             <dl className="facts">{usage(ws.id).map((u) => <Fragment key={u.name}><dt>{NAMES[u.name] ?? u.name}</dt><dd>{Math.ceil(u.used)} of {u.max.toLocaleString("en-US")}</dd></Fragment>)}</dl>
             {!s.billing && <p>Your free trial is running. There is nothing to pay.</p>}
             {owner && s.billing && (s.state === "paid"
@@ -58,6 +60,7 @@ export default async function Page() {
               : <div className="stack">{product.plans.map((p) => <div key={p.id}><p><b>{p.name}, ${p.monthly} a month.</b> {p.limits.pieces.toLocaleString("en-US")} pieces on the rack, {p.limits.members} people.</p><Do path="/api/billing/checkout" body={{ plan: p.id }} then="url">{`Choose ${p.name}`}</Do></div>)}</div>)}
           </section>
           {owner && <section aria-labelledby="name"><h2 id="name">Name</h2><RenameForm id={ws.id} name={ws.name} /></section>}
+          <Zone ws={ws} />
           {owner ? <section className="stack" aria-labelledby="data">
             <h2 id="data">Your data</h2>
             <p>One file with every piece, job, plan, photo and change.</p>

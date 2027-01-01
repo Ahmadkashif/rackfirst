@@ -84,9 +84,10 @@ export async function tickets(layouts: LayoutRow[], { plan, shop }: At): Promise
 }
 
 const summary = (p: PlanRow) => JSON.parse(p.result!) as PlanSummary;
-export async function orderPdf({ plan, shop }: At): Promise<Uint8Array<ArrayBuffer>> {
+/** `on` is the day the plan was made, where the shop is. */
+export async function orderPdf({ plan, shop, on }: At & { on: string }): Promise<Uint8Array<ArrayBuffer>> {
   const { doc, f } = await start(`Order list, plan ${plan.number}`), { unit, currency } = input(plan), s = summary(plan), page: [number, number] = unit === "in" ? [612, 792] : [595, 842], [W, H] = page, M = 48; let p = doc.addPage(page), y = H - M - 20;
-  put(p, "Metal to order", M, y, 24, f.b); y -= 18; put(p, `${shop}, plan ${plan.number}, ${plan.created_at.slice(0, 10)}`, M, y, 11, f.r, W - 2 * M, SOFT); y -= 34;
+  put(p, "Metal to order", M, y, 24, f.b); y -= 18; put(p, `${shop}, plan ${plan.number}, ${on}`, M, y, 11, f.r, W - 2 * M, SOFT); y -= 34;
   const col = [M, M + 210, W - M - 160, W - M - 90], buys = s.groups.flatMap(g => g.buy.map(b => ({ ...b, name: g.name })));
   if (!buys.length) { put(p, "Nothing to order. Every part comes from the rack.", M, y, 13, f.b); y -= 26; } else {
     ["Material", "Sheet", "Qty", "Price"].forEach((t, i) => put(p, t, col[i], y, 9, f.b)); right(p, "Total", W - M, y, 9, f.b); y -= 6; p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.8, color: INK }); y -= 17;

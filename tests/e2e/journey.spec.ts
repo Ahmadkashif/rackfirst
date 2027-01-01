@@ -113,6 +113,10 @@ test("one week: materials, rack, photo, drawing, plan, tickets, cut, undo, and n
   // a colleague joins from the message and sees the same rack
   const guest = newEmail("guest");
   await menu(page, "Workspace and people");
+  // The zone came from the browser when the workspace was made.
+  const zone = page.getByRole("combobox", { name: "Time zone" }); await expect(zone).toHaveValue(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+  await zone.selectOption("America/Los_Angeles"); await page.getByRole("button", { name: "Save time zone" }).click(); await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  await page.reload(); await expect(zone).toHaveValue("America/Los_Angeles"); await checkPage(page);
   await page.getByLabel("Email of the person to invite").fill(guest);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   await expect(page.getByRole("heading", { name: guest })).toBeVisible();
@@ -126,6 +130,7 @@ test("one week: materials, rack, photo, drawing, plan, tickets, cut, undo, and n
   await expect(theirs.getByRole("heading", { name: "Buy 1 sheet for $248" })).toBeVisible();
   await theirs.goto("/app/settings");
   await expect(theirs.getByRole("button", { name: "Delete workspace" })).toHaveCount(0);
+  await expect(theirs.getByText("Pacific. An owner can change it.")).toBeVisible(); await expect(theirs.getByRole("combobox", { name: "Time zone" })).toHaveCount(0);
   await other.close();
 
   // tomorrow: forgot the password, and everything is still there
@@ -144,6 +149,7 @@ test("one week: materials, rack, photo, drawing, plan, tickets, cut, undo, and n
   await expect(page.getByRole("heading", { name: "Buy 1 sheet for $248" })).toBeVisible();
   await page.goto("/app/history");
   await expect(page.getByText(`Owner undid the cut of ${code}`)).toBeVisible();
+  await expect(page.getByText(/Owner changed the time zone to America\/Los_Angeles/)).toBeVisible();
   await page.goto("/app/settings");
   expect(await saved(page, "Download everything")).toMatch(/\.zip$/);
   await page.getByRole("button", { name: "Delete workspace" }).click();

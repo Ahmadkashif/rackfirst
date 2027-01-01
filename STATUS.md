@@ -20,7 +20,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 
 From a clean copy on 2026-12-31:
 
-- Engine and API: 115 passed, 0 failed.
+- Engine and API: 127 passed, 0 failed.
 - Browser, laptop and phone, with axe: 14 passed, 0 failed.
 - Build, sample account and backup all ran.
 
