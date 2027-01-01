@@ -4,6 +4,7 @@ import { build, type Typed } from "../engine/shapes.ts";
 import type { Scoped } from "../server/scoped.ts";
 import { record } from "../server/audit.ts";
 import { db } from "../server/db.ts";
+import { today } from "../server/zone.ts";
 import { markCut, undoCut } from "./cut.ts";
 import { startPlan } from "./planner.ts";
 import { addPiece, type LayoutData, type LayoutRow } from "./store.ts";
@@ -47,7 +48,7 @@ export async function seedSample({ id, data }: { id: string; data: Scoped }) {
   // last week's job, planned, cut and done, so that there is finished work to look at
   await on(5, "14:25", () => typed(galv, { kind: "rect", w: 52, h: 34 }, "Rack C"));
 
-  const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+  const first = Date.parse(today({ id })), day = (n: number) => new Date(first + n * 86400_000).toISOString().slice(0, 10);
   const job = (name: string, customer: string, due: number) => { ws.record("job.added", name); return data.insert<{ id: string }>("job", { name, customer, due: day(due) }).id; };
   const part = (job_id: string, material_id: string, name: string, shape: Drawing, qty: number, more: { grain?: string; flip?: boolean } = {}) => { ws.record("part.added", data.get<{ name: string }>("job", job_id).name, undefined, `${qty} x ${name}`); data.insert("part", { job_id, material_id, name, shape: inch(shape), qty, grain: more.grain ?? "none", flip: more.flip ?? false }); };
   await on(5, "15:30", () => { const j = job("Sample hinge covers", "Sample customer A", -3);
