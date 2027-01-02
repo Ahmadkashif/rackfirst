@@ -6,6 +6,7 @@ export type Typed =
   | { kind: "rect"; w: number; h: number }
   | { kind: "corner"; w: number; h: number; cw: number; ch: number; at: "tl" | "tr" | "bl" | "br" }
   | { kind: "slant"; w: number; h: number; cw: number; ch: number; at: "tl" | "tr" | "bl" | "br" }
+  | { kind: "bite"; w: number; h: number; cw: number; ch: number; from: number; edge: "top" | "bottom" | "left" | "right" }
   | { kind: "triangle"; w: number; h: number }
   | { kind: "disc"; d: number }
   | { kind: "ring"; d: number; hole: number };
@@ -21,6 +22,19 @@ export function build(t: Typed): Drawing {
   const w = n(t.w, "The width"), h = n(t.h, "The height");
   if (t.kind === "rect") return { outer: line([[0, 0], [w, 0], [w, h], [0, h]]), holes: [] };
   if (t.kind === "triangle") return { outer: line([[0, 0], [w, 0], [0, h]]), holes: [] };
+  if (t.kind === "bite") {
+    const wide = n(t.cw, "The width of the bite"), deep = n(t.ch, "The depth of the bite"), up = t.edge === "left" || t.edge === "right", [along, across] = up ? [h, w] : [w, h], x = t.from;
+    if (!(x >= 0) || x + wide > along + 1e-6) throw new Error("The bite must lie within its side.");
+    if (deep > wide / 2 + 1e-6) throw new Error("A round bite is at most half as deep as it is wide.");
+    if (deep >= across) throw new Error("The bite must be less deep than the piece.");
+    // drawn on the top side, then mirrored to the side it is on
+    let c: Contour = [[0, 0, 0], [along, 0, 0], [along, across, 0], [x + wide, across, -2 * deep / wide], [x, across, 0], [0, across, 0]];
+    c = c.filter((p, i) => { const q = c[(i + 1) % c.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+    const mirror = (f: (p: [number, number]) => [number, number]) => { const m = c.map(([p, q]) => f([p, q])); c = c.map((_, i) => { const k = c.length - 1 - i; return [...m[k], c[(k - 1 + c.length) % c.length][2]] as [number, number, number]; }); };
+    if (t.edge === "bottom" || t.edge === "left") mirror(([p, q]) => [p, across - q]);
+    if (up) mirror(([p, q]) => [q, p]);
+    return { outer: c, holes: [] };
+  }
   const a = n(t.cw, "The missing width"), b = n(t.ch, "The missing height");
   if (a >= w || b >= h) throw new Error("The missing corner must be smaller than the piece.");
   const p = t.kind === "corner" ? [[0, 0], [w, 0], [w, h - b], [w - a, h - b], [w - a, h], [0, h]] : [[0, 0], [w, 0], [w, h - b], [w - a, h], [0, h]];

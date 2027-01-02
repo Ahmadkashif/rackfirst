@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { product } from "@config";
 import { Fragment } from "react";
-import { When } from "@/client/nav";
 import { Do, InviteForm, RenameForm } from "@/client/account-forms";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
@@ -10,6 +9,7 @@ import { standing, usage } from "@/server/plans";
 import { workspacesOf } from "@/server/workspace";
 import { dayOf } from "@/server/zone";
 import { Zone } from "./zone";
+import { When } from "@/ui/when";
 
 export const metadata: Metadata = { title: "Workspace" };
 
@@ -52,7 +52,7 @@ export default async function Page() {
         <div>
           <section className="block" aria-labelledby="plan">
             <h2 id="plan">{s.plan.name}{s.state === "ended" && ", ended"}</h2>
-            {s.state === "trial" && s.billing && <p>Until <When at={dayOf(ws, s.trialEndsAt)} day />.</p>}
+            {s.state === "trial" && s.billing && <p>Until <When ws={ws} at={dayOf(ws, s.trialEndsAt)} day />.</p>}
             <dl className="facts">{usage(ws.id).map((u) => <Fragment key={u.name}><dt>{NAMES[u.name] ?? u.name}</dt><dd>{Math.ceil(u.used)} of {u.max.toLocaleString("en-US")}</dd></Fragment>)}</dl>
             {!s.billing && <p>Your free trial is running. There is nothing to pay.</p>}
             {owner && s.billing && (s.state === "paid"

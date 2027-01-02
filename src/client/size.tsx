@@ -17,15 +17,15 @@ export function Pick({ label, value, set, options }: { label: string; value: str
 }
 
 type Kind = Typed["kind"];
-const KINDS: [Kind, string][] = [["rect", "Rectangle"], ["corner", "L shape, a corner is missing"], ["slant", "One corner cut off at an angle"], ["triangle", "Triangle with a square corner"], ["disc", "Round"], ["ring", "Round with a hole"]];
+const KINDS: [Kind, string][] = [["rect", "Rectangle"], ["corner", "L shape, a corner is missing"], ["slant", "One corner cut off at an angle"], ["bite", "A round bite out of one side"], ["triangle", "Triangle with a square corner"], ["disc", "Round"], ["ring", "Round with a hole"]];
 /** Typed sizes with a live drawing. */
 export function ShapeForm({ unit, onShape, children, bad = [] }: { unit: Unit; onShape: (d: Drawing | null) => void; children?: ReactNode; bad?: Drawing[] }) {
-  const [v, setV] = useState({ kind: "rect" as Kind, w: "", h: "", cw: "", ch: "", d: "", hole: "", at: "tr" }), [shape, setShape] = useState<Drawing | null>(null), [error, setError] = useState("");
+  const [v, setV] = useState({ kind: "rect" as Kind, w: "", h: "", cw: "", ch: "", d: "", hole: "", at: "tr", from: "", edge: "top" }), [shape, setShape] = useState<Drawing | null>(null), [error, setError] = useState("");
   const put = (k: string) => (x: string) => {
     const n = { ...v, [k]: x }; setV(n); const p = (t: string) => parseSize(t, unit) ?? 0;
-    const need = n.kind === "disc" ? [n.d] : n.kind === "ring" ? [n.d, n.hole] : n.kind === "corner" || n.kind === "slant" ? [n.w, n.h, n.cw, n.ch] : [n.w, n.h];
+    const need = n.kind === "disc" ? [n.d] : n.kind === "ring" ? [n.d, n.hole] : n.kind === "corner" || n.kind === "slant" || n.kind === "bite" ? [n.w, n.h, n.cw, n.ch] : [n.w, n.h];
     let d: Drawing | null = null; setError("");
-    if (need.every(t => p(t) > 0)) try { d = build({ kind: n.kind, w: p(n.w), h: p(n.h), cw: p(n.cw), ch: p(n.ch), d: p(n.d), hole: p(n.hole), at: n.at } as Typed); } catch (e) { setError((e as Error).message); }
+    if (need.every(t => p(t) > 0) && (n.kind !== "bite" || parseSize(n.from, unit) !== null)) try { d = build({ kind: n.kind, w: p(n.w), h: p(n.h), cw: p(n.cw), ch: p(n.ch), d: p(n.d), hole: p(n.hole), at: n.at, from: p(n.from), edge: n.edge } as Typed); } catch (e) { setError((e as Error).message); }
     setShape(d); onShape(d);
   };
   const round = v.kind === "disc" || v.kind === "ring", odd = v.kind === "corner" || v.kind === "slant";
@@ -38,6 +38,7 @@ export function ShapeForm({ unit, onShape, children, bad = [] }: { unit: Unit; o
           {v.kind === "ring" && <Size label="Hole" unit={unit} value={v.hole} set={put("hole")} />}
           {odd && <><Size label="Missing width" unit={unit} value={v.cw} set={put("cw")} /><Size label="Missing height" unit={unit} value={v.ch} set={put("ch")} /></>}
         </div>
+        {v.kind === "bite" && <><Pick label="Which side" value={v.edge} set={put("edge")} options={[["top", "Top"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]} /><div className="pair"><Size label="Width of the bite" unit={unit} value={v.cw} set={put("cw")} hint="Along that side" /><Size label="Depth of the bite" unit={unit} value={v.ch} set={put("ch")} /><Size label={v.edge === "left" || v.edge === "right" ? "Bite starts, from the bottom" : "Bite starts, from the left"} unit={unit} value={v.from} set={put("from")} /></div></>}
         {odd && <Pick label="Which corner" value={v.at} set={put("at")} options={[["tr", "Top right"], ["tl", "Top left"], ["br", "Bottom right"], ["bl", "Bottom left"]]} />}
         <p role="alert">{error}</p>
         {children}

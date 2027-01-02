@@ -5,16 +5,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { degrees, PDFDocument, type PDFFont, type PDFPage, rgb } from "pdf-lib";
 import QRCode from "qrcode";
-import { flatten, line, type Contour, type Drawing } from "../engine/contour.ts";
+import { flatten, line, toRegion, type Contour, type Drawing } from "../engine/contour.ts";
 import { writeDxf } from "../engine/dxf.ts";
 import { box } from "../engine/geom.ts";
+import { withoutStrips } from "../engine/leftover.ts";
 import { path, sizeOf } from "../engine/shapes.ts";
 import { cutWords, shown } from "../engine/ticket.ts";
 import type { LayoutData, LayoutRow, Piece, PlanRow, PlanSummary } from "./store.ts";
-import { area, money, shapeSize, size, sizes, type Unit } from "./units.ts";
+import { area, coreWords, money, shapeSize, size, sizes, type Unit } from "./units.ts";
 
 type At = { plan: PlanRow; shop: string };
-type PlanInput = { gap: number; margin: number; unit: Unit; currency: string };
+/** `minWidth` is missing in plans made before January 2, 2027. */
+type PlanInput = { gap: number; margin: number; minWidth?: number; unit: Unit; currency: string };
 const input = (p: PlanRow) => JSON.parse(p.input) as PlanInput;
 const INK = rgb(0.09, 0.11, 0.2), SOFT = rgb(0.36, 0.39, 0.46), LINE = rgb(0.72, 0.75, 0.79), DYE = rgb(0.13, 0.17, 0.5), PALE = rgb(0.9, 0.92, 0.95), MARK = rgb(1, 0.82, 0.2), BAD = rgb(0.75, 0.2, 0.15);
 
@@ -32,6 +34,12 @@ export const plain = (s: string) => [...s.replace(/\s+/g, " ")].map(c => NEAR[c]
 const fit = (s: string, font: PDFFont, pt: number, width: number) => { let t = plain(s); if (font.widthOfTextAtSize(t, pt) <= width) return t; while (t.length > 1 && font.widthOfTextAtSize(`${t}...`, pt) > width) t = t.slice(0, -1); return `${t.trimEnd()}...`; };
 const put = (p: PDFPage, s: string, x: number, y: number, pt: number, font: PDFFont, width = 1000, color = INK) => p.drawText(fit(s, font, pt, width), { x, y, size: pt, font, color });
 
+/** A metal's name ends with its gauge: make the letters smaller first, then leave out the middle, never the end. */
+const fitName = (s: string, font: PDFFont, pt: number, least: number, width: number) => {
+  const t = plain(s); let size = pt; while (size > least && font.widthOfTextAtSize(t, size) > width) size -= 0.5;
+  let out = t, keep = t.length; while (font.widthOfTextAtSize(out, size) > width) { keep--; const end = Math.ceil(keep / 2); out = `${t.slice(0, keep - end).trimEnd()}...${t.slice(t.length - end).trimStart()}`; }
+  return { text: out, size };
+};
 const right = (p: PDFPage, s: string, x: number, y: number, pt: number, font: PDFFont, color = INK) => p.drawText(plain(s), { x: x - font.widthOfTextAtSize(plain(s), pt), y, size: pt, font, color });
 
 /** Draws a layout inside a box on the page. */
@@ -55,7 +63,7 @@ function drawLayout(p: PDFPage, f: Fonts, d: LayoutData, X: number, Y: number, W
 }
 
 export async function tickets(layouts: LayoutRow[], { plan, shop }: At): Promise<Uint8Array<ArrayBuffer>> {
-  const { doc, f } = await start(`Cut tickets, plan ${plan.number}`), { unit, gap, margin } = input(plan), page: [number, number] = unit === "in" ? [612, 792] : [595, 842];
+  const { doc, f } = await start(`Cut tickets, plan ${plan.number}`), { unit, gap, margin, minWidth } = input(plan), page: [number, number] = unit === "in" ? [612, 792] : [595, 842];
   for (const l of layouts) {
     const d = JSON.parse(l.data) as LayoutData, s = shown(d.parts), [W, H] = page, M = 40, inner = W - 2 * M; let p = doc.addPage(page), y = H - M;
     put(p, `${shop}, plan ${plan.number}, layout ${l.number}`, M, y - 8, 9, f.r, inner, SOFT); y -= 40;
@@ -76,7 +84,8 @@ export async function tickets(layouts: LayoutRow[], { plan, shop }: At): Promise
     for (const q of d.leftovers) {
       if (y < 60) { p = doc.addPage(page); y = H - M - 10; }
       const z = sizeOf(q.shape); y -= 4; p.drawRectangle({ x: M, y: y - 5, width: 4, height: 24, color: MARK });
-      put(p, `Back on the rack: ${shapeSize(z.w, z.h, q.area, unit)}`, M + 12, y + 9, 11, f.b, inner - 12); put(p, cutWords(q.cut, v => size(v, unit)), M + 12, y - 3, 10, f.r, inner - 12); y -= 26;
+      const back = `Back on the rack: ${shapeSize(z.w, z.h, q.area, unit, minWidth ? withoutStrips(toRegion(q.shape), minWidth) : null)}`;
+      put(p, back, M + 12, y + 9, f.b.widthOfTextAtSize(plain(back), 11) > inner - 12 ? 9 : 11, f.b, inner - 12); put(p, cutWords(q.cut, v => size(v, unit)), M + 12, y - 3, 10, f.r, inner - 12); y -= 26;
     }
     put(p, "Cut by ____________________     Date ______________     Then mark this layout as cut in Rackfirst.", M, 34, 9, f.r, inner, SOFT);
   }
@@ -84,10 +93,12 @@ export async function tickets(layouts: LayoutRow[], { plan, shop }: At): Promise
 }
 
 const summary = (p: PlanRow) => JSON.parse(p.result!) as PlanSummary;
-/** `on` is the day the plan was made, where the shop is. */
+/** "2027-01-04" as "January 4, 2027". */
+const longDay = (d: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", dateStyle: "long" }).format(new Date(d));
+/** `on` is the day the plan was made, where the shop is, such as "2027-01-04". */
 export async function orderPdf({ plan, shop, on }: At & { on: string }): Promise<Uint8Array<ArrayBuffer>> {
   const { doc, f } = await start(`Order list, plan ${plan.number}`), { unit, currency } = input(plan), s = summary(plan), page: [number, number] = unit === "in" ? [612, 792] : [595, 842], [W, H] = page, M = 48; let p = doc.addPage(page), y = H - M - 20;
-  put(p, "Metal to order", M, y, 24, f.b); y -= 18; put(p, `${shop}, plan ${plan.number}, ${on}`, M, y, 11, f.r, W - 2 * M, SOFT); y -= 34;
+  put(p, "Metal to order", M, y, 24, f.b); y -= 18; put(p, `${shop}, plan ${plan.number}, ${longDay(on)}`, M, y, 11, f.r, W - 2 * M, SOFT); y -= 34;
   const col = [M, M + 210, W - M - 160, W - M - 90], buys = s.groups.flatMap(g => g.buy.map(b => ({ ...b, name: g.name })));
   if (!buys.length) { put(p, "Nothing to order. Every part comes from the rack.", M, y, 13, f.b); y -= 26; } else {
     ["Material", "Sheet", "Qty", "Price"].forEach((t, i) => put(p, t, col[i], y, 9, f.b)); right(p, "Total", W - M, y, 9, f.b); y -= 6; p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.8, color: INK }); y -= 17;
@@ -118,7 +129,7 @@ export function layoutDxf(l: LayoutRow, { plan }: At): string {
 export const allDxf = (ls: LayoutRow[], at: At) => zipSync(Object.fromEntries(ls.map(l => [`${fileName(l, at.plan)}.dxf`, strToU8(layoutDxf(l, at))]))) as Uint8Array<ArrayBuffer>;
 
 /** 4 x 2 inch labels: ten on a letter page (2 columns, 5 rows), or one on each page for a label printer. */
-export async function labels(pieces: (Piece & { material: string })[], { unit, shop, url, roll }: { unit: Unit; shop: string; url: string; roll: boolean }): Promise<Uint8Array<ArrayBuffer>> {
+export async function labels(pieces: (Piece & { material: string })[], { unit, minWidth, shop, url, roll }: { unit: Unit; minWidth: number; shop: string; url: string; roll: boolean }): Promise<Uint8Array<ArrayBuffer>> {
   const { doc, f } = await start("Rack labels"), W = 288, H = 144; let page!: PDFPage;
   for (let i = 0; i < pieces.length; i++) {
     const q = pieces[i], n = i % 10; let x = 0, y = 0;
@@ -126,9 +137,10 @@ export async function labels(pieces: (Piece & { material: string })[], { unit, s
     const code = QRCode.create(url + encodeURIComponent(q.code), { errorCorrectionLevel: "M" }), m = code.modules, u = 92 / m.size;
     for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) page.drawRectangle({ x: x + W - 106 + c * u, y: y + H - 14 - (r + 1) * u, width: u + 0.05, height: u + 0.05, color: rgb(0, 0, 0) });
     const shape = JSON.parse(q.shape) as Drawing, z = sizeOf(shape);
-    put(page, q.code, x + 14, y + H - 40, 30, f.b, 165); put(page, q.material, x + 14, y + H - 58, 12, f.b, 160);
-    put(page, sizes(z.w, z.h, unit), x + 14, y + H - 74, 12, f.r, 160); put(page, [q.location, q.heat && `Heat ${q.heat}`].filter(Boolean).join(", "), x + 14, y + H - 90, 9, f.r, 160);
-    const k = Math.min(70 / z.w, 32 / z.h); page.drawSvgPath(path(shape, (a, b) => [a * k, (z.h - b) * k], true), { x: x + 14, y: y + 14 + z.h * k, color: PALE, borderColor: INK, borderWidth: 0.7 });
+    put(page, q.code, x + 14, y + H - 40, 30, f.b, 165); const name = fitName(q.material, f.b, 12, 8, 160); put(page, name.text, x + 14, y + H - 58, name.size, f.b);
+    const core = withoutStrips(toRegion(shape), minWidth), low = core ? 12 : 0; if (core) put(page, coreWords(core, unit), x + 14, y + H - 86, 9, f.r, 160);
+    put(page, sizes(z.w, z.h, unit) + (core ? " overall" : ""), x + 14, y + H - 74, 12, f.r, 160); put(page, [q.location, q.heat && `Heat ${q.heat}`].filter(Boolean).join(", "), x + 14, y + H - 90 - low, 9, f.r, 160);
+    const k = Math.min(70 / z.w, (32 - low) / z.h); page.drawSvgPath(path(shape, (a, b) => [a * k, (z.h - b) * k], true), { x: x + 14, y: y + 14 + z.h * k, color: PALE, borderColor: INK, borderWidth: 0.7 });
     put(page, shop, x + W - 106, y + 16, 8, f.r, 92, SOFT);
   }
   return (await doc.save()) as Uint8Array<ArrayBuffer>;

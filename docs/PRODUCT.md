@@ -11,7 +11,7 @@ Before an order, they walk to the rack, guess what might fit, and usually buy a 
 ## Who we serve better than the rivals
 Shops that already own a cutting program and already have a full rack. Rivals (see `MARKET.md`) keep the leftovers that their own jobs made and nest one job at a time. We start with the pile that is there today:
 
-1. **Odd shapes get in fast.** Take a phone photo of the piece with a sheet of paper on it, tap the corners, done. Or type the sizes of a rectangle, an L or a notched piece.
+1. **Odd shapes get in fast.** Take a phone photo of the piece with a sheet of paper on it, tap the corners, done. Or type the sizes of a rectangle, an L, a notched piece or one with a round bite.
 2. **The whole week against the whole rack.** All open jobs are fitted onto all matching pieces at once, leftovers first, and new sheet only for what doesn't fit.
 3. **The answer is a buying list in money,** next to what the same jobs would need from new sheet alone.
 4. **It works beside the cutting program they have.** Each layout comes out as a DXF with the outline of the piece, plus a printed cut ticket. No new machine setup.

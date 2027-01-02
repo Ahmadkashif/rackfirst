@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Keep, PlanButton } from "@/client/plan";
-import { When } from "@/client/nav";
 import { blocked } from "@/product/cut";
 import { layoutsOf, type LayoutData, type LayoutRow, type PlanRow, type PlanSummary, shopOf } from "@/product/store";
 import { money, sizes } from "@/product/units";
@@ -8,6 +7,7 @@ import { sizeOf } from "@/engine/shapes";
 import { db } from "@/server/db";
 import type { Workspace } from "@/server/workspace";
 import { Metal } from "./metal";
+import { When } from "@/ui/when";
 
 const s = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
@@ -23,7 +23,7 @@ export function PlanView({ ws, plan, latest }: { ws: Workspace; plan: PlanRow; l
         <div>
           <h1>{count === 0 ? (missing ? "Nothing to buy for the parts that fit" : "Nothing to buy. The rack covers it all.") : priced ? `Buy ${s(count, "sheet")} for ${money(sum.cost, cur)}` : `Buy ${s(count, "sheet")}`}</h1>
           <p>{sum.onRack} of {s(sum.total, "part")} {sum.onRack === 1 ? "comes" : "come"} off the rack.{without !== null && (priced && sum.costWithoutRack! > sum.cost ? ` From new sheet only, the same parts would take ${s(without, "sheet")} for ${money(sum.costWithoutRack!, cur)}. That is ${money(sum.costWithoutRack! - sum.cost, cur)} more.` : !priced && without > count ? ` From new sheet only, the same parts would take ${s(without, "sheet")}.` : "")}</p>
-          <p><small>Plan {plan.number}, made <When at={plan.created_at} /> by {plan.made_by}{cut > 0 && `. ${cut} of ${s(all.length, "layout")} cut`}. {priced ? "Money is at the sheet prices you entered." : <><Link href="/app/shop">Add your sheet prices</Link> to see this in money.</>}</small></p>
+          <p><small>Plan {plan.number}, made <When ws={ws} at={plan.created_at} /> by {plan.made_by}{cut > 0 && `. ${cut} of ${s(all.length, "layout")} cut`}. {priced ? "Money is at the sheet prices you entered." : <><Link href="/app/shop">Add your sheet prices</Link> to see this in money.</>}</small></p>
         </div>
         <div className="acts">
           {latest && <PlanButton>Plan again</PlanButton>}

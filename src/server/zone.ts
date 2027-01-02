@@ -34,6 +34,21 @@ export function dayOf(ws: In, moment: string | number | Date): string {
   const p = Object.fromEntries(daysIn(zoneOf(ws).zone).formatToParts(new Date(moment)).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
+const shown = new Map<string, Intl.DateTimeFormat>();
+/** A moment as people read it in this workspace: "Jan 4, 8:20 AM". A day such as "2027-01-04" has no zone: "Jan 4". */
+export function dateIn(ws: In, at: string, day = false): string {
+  const only = at.length === 10, zone = only ? "UTC" : zoneOf(ws).zone, time = !day && !only, key = `${zone} ${time}`;
+  let f = shown.get(key);
+  if (!f) shown.set(key, (f = new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "short", day: "numeric", ...(time ? { hour: "numeric", minute: "2-digit" } : {}) })));
+  return f.format(new Date(at)).replace(/\u202f/g, " ");
+}
+/** The moment when the clock in this workspace shows this day and time: ("2027-01-04", "08:20"). */
+export function momentIn(ws: In, day: string, time: string): Date {
+  const want = Date.parse(`${day}T${time}:00Z`), f = new Intl.DateTimeFormat("en-US", { timeZone: zoneOf(ws).zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  let t = want;
+  for (let i = 0; i < 2; i++) { const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value])); t += want - Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`); }
+  return new Date(t);
+}
 /** Today in this workspace. Use it for every "today", every limit on a day and every date we fill in. */
 export const today = (ws: In) => dayOf(ws, Date.now());
 

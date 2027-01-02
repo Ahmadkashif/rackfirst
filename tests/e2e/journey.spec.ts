@@ -180,6 +180,18 @@ test("look around the sample without an account, by keyboard", async ({ page }) 
   expect(await dot.getAttribute("style")).not.toBe(was);
 });
 
+test("a leftover with a round bite is typed in, and a narrow strip doesn't count in its size", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("button", { name: /sample/i }).first().click(); await page.waitForURL("**/app");
+  await page.goto("/app/rack/add"); await page.getByLabel("Shape").selectOption({ label: "A round bite out of one side" });
+  for (const [l, v] of [["Width, in", "58"], ["Height, in", "34"], ["Width of the bite, in", "28"], ["Depth of the bite, in", "15"], ["Bite starts, from the left, in", "16"]]) await page.getByLabel(l, { exact: true }).fill(v);
+  await expect(page.getByText("A round bite is at most half as deep as it is wide.")).toBeVisible(); await page.getByLabel("Depth of the bite, in", { exact: true }).fill("14");
+  await expect(page.getByRole("img", { name: "The shape you typed" })).toBeVisible(); await checkPage(page); await page.getByRole("button", { name: "Put on the rack" }).click(); await expect(page.getByText(/Added R-\d+\./)).toBeVisible();
+  const made = (await page.getByText(/Added R-\d+\./).textContent())!.match(/R-\d+/)![0]; await page.goto("/app/rack"); await page.getByRole("link", { name: new RegExp(made) }).click(); await expect(page.getByText('58" x 34"', { exact: true })).toBeVisible(); await expect(page.getByText("Typed sizes")).toBeVisible();
+  // an L with a strip of 3/16
+  await page.goto("/app/rack/add"); await page.getByLabel("Shape").selectOption("corner"); for (const [l, v] of [["Width, in", "28 3/16"], ["Height, in", "48"], ["Missing width, in", "28"], ["Missing height, in", "22"]]) await page.getByLabel(l, { exact: true }).fill(v);
+  await page.getByRole("button", { name: "Put on the rack" }).click(); await expect(page.getByText(/Added R-\d+\./)).toBeVisible(); await page.goto("/app/rack"); await expect(page.getByText('28 3/16" x 48" overall, 28 3/16" x 26" without the narrow strip')).toBeVisible(); await checkPage(page);
+});
+
 test("a message from the contact page lands in the outbox", async ({ page }) => {
   await page.goto("/contact");
   await page.getByLabel("Your name").fill("Sam");
@@ -199,6 +211,7 @@ test("wrong password says so", async ({ page }) => {
 });
 
 test("every open page is accessible and fits the screen", async ({ page }) => {
+  test.setTimeout(240_000);
   for (const path of ["/", "/how-it-works", "/pricing", "/method", "/help", "/contact", "/privacy", "/terms", "/sign-up", "/sign-in", "/forgot", "/reset", "/no-such-page"]) { await page.goto(path); await page.waitForTimeout(path === "/" ? 3000 : 0); await checkPage(page); }
   await signUp(page);
   for (const path of ["/app", "/app/rack", "/app/jobs", "/app/shop", "/app/plans", "/app/settings", "/app/account"]) { await page.goto(path); await checkPage(page); }

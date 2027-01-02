@@ -26,6 +26,9 @@ export function size(mm: number, unit: Unit, mark = true): string {
 export const sizes = (w: number, h: number, unit: Unit) => (unit === "in" ? `${size(w, unit)} x ${size(h, unit)}` : `${size(w, unit, false)} x ${size(h, unit)}`);
 export const area = (mm2: number, unit: Unit) => (unit === "in" ? `${(mm2 / 92903.04).toFixed(1)} sq ft` : `${(mm2 / 1e6).toFixed(2)} m²`);
 /** Size of a leftover. An L or a slanted piece is named as such, so that nobody expects a full rectangle. */
-export const shapeSize = (w: number, h: number, mm2: number, unit: Unit) => (mm2 < w * h * 0.97 ? `odd shape, ${sizes(w, h, unit)} overall, ${area(mm2, unit)}` : `${sizes(w, h, unit)}, ${area(mm2, unit)}`);
+export const shapeSize = (w: number, h: number, mm2: number, unit: Unit, core?: Core) => (core ? `odd shape, ${sizes(w, h, unit)} overall, ${coreWords(core, unit)}, ${area(mm2, unit)}` : mm2 < w * h * 0.97 ? `odd shape, ${sizes(w, h, unit)} overall, ${area(mm2, unit)}` : `${sizes(w, h, unit)}, ${area(mm2, unit)}`);
+/** The size without the narrow strips, where a piece has some. Else the overall size promises too much. */
+export type Core = { w: number; h: number } | null;
+export const coreWords = (c: NonNullable<Core>, unit: Unit) => `${sizes(c.w, c.h, unit)} without the narrow strip`;
 export const money = (v: number, currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v);
 export const CURRENCIES = ["USD", "CAD", "AUD", "NZD", "GBP", "EUR"];

@@ -10,5 +10,5 @@ export const GET = api(async ({ ws, req }) => {
   const pieces = ws.data.list<Piece>("piece", { where: { status: "rack" }, order: "code", ...all }).filter(p => !codes || codes.includes(p.code));
   if (!pieces.length) throw new Oops(404, "There are no pieces to print labels for.");
   if (pieces.length > 1000) throw new Oops(400, "That is more than 1,000 labels. Choose a material first.");
-  return download(await labels(pieces.map(p => ({ ...p, material: names.get(p.material_id)! })), { unit: shopOf(ws.data).unit, shop: ws.name, url: `${env.appUrl}/app/find?code=`, roll: q.get("on") === "roll" }), "rackfirst-labels.pdf", "application/pdf");
+  return download(await labels(pieces.map(p => ({ ...p, material: names.get(p.material_id)! })), { unit: shopOf(ws.data).unit, minWidth: shopOf(ws.data).min_width, shop: ws.name, url: `${env.appUrl}/app/find?code=`, roll: q.get("on") === "roll" }), "rackfirst-labels.pdf", "application/pdf");
 });
