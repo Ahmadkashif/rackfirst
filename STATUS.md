@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
+Version 0.1, 2027-01-02. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
 
 | # | What must be true | Proof |
 |---|---|---|
@@ -18,15 +18,15 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 
 ## Test results
 
-From a clean copy on 2026-12-31:
+On 2027-01-02:
 
-- Engine and API: 127 passed, 0 failed.
-- Browser, laptop and phone, with axe: 14 passed, 0 failed.
-- Build, sample account and backup all ran.
+- Engine and API: 148 passed, 0 failed, in 20 files.
+- Browser, laptop and phone, with axe: 16 passed, 0 failed.
+- Build and sample account ran. The backup last ran on 2026-12-31.
 
 `tests/unit/choices.test.ts` and `tests/api/choices.test.ts` go through what a person can pick: shapes and corners, paper sizes, drawing units, grain, flipping, shop units, currencies and photo types.
 
-Production build, Lighthouse on a simulated phone, on a busy machine: home 98 to 100, how it works 91 to 96, pricing 83 once and then 95 to 98. Accessibility 100 on all three. The home page is 242 KB.
+On 2026-12-31, production build, Lighthouse on a simulated phone, on a busy machine: home 98 to 100, how it works 91 to 96, pricing 83 once and then 95 to 98. Accessibility 100 on all three. The home page is 242 KB.
 
 ## Limits
 
@@ -35,6 +35,8 @@ Production build, Lighthouse on a simulated phone, on a busy machine: home 98 to
 - The DXF files have been read back by our own reader only, not opened in a commercial cutting program.
 - The rack test is small: six made-up weeks, and in three of them the tape method did as well. It was scored twice, on 2026-12-31 at 15:44 and 18:30, because a collision fault was fixed and the choice of leftover changed in between. Both runs needed 11 sheets; parts from the rack were 262, then 259 of 366.
 - On 50 puzzles that waste nothing, it found the best answer in 1.
+- The sample's sheet prices are made up. Its price for 304 stainless 11 ga, $610 for 120 x 48, is below the two public prices we found.
+- The days of the sample follow the US federal holidays. Your own due dates can be any day.
 - Two plans for the same week can differ a little, because the search has a random start.
 - Stripe and outgoing mail were tested with stand-ins, not with live accounts.
 - The Docker file has not been built for this product.

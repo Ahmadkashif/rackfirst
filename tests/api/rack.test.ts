@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { readDxf } from "@/engine/dxf";
 import type { LayoutData, PlanRow, PlanSummary } from "@/product/store";
 import { db } from "@/server/db";
+import { pdfText } from "./pdf-text";
 import { join, signUp, upload } from "./helpers";
 import { firstPlan, layouts, material, rect, replan, square } from "./rack";
 
@@ -99,4 +100,18 @@ test("bad shapes and other people's ids are refused", async () => {
   expect((await add({ material_id: theirs })).status).toBe(404); expect((await add({ photo_id: "nothing-here" })).status).toBe(404); expect((await add({ qty: 0 })).status).toBe(400);
   const { job } = await q.ok("POST", "/api/jobs", { name: "Theirs" }); expect((await p.post("/api/parts", { job_id: job.id, parts: [{ material_id: mine, name: "x", shape: square(10), qty: 1 }] })).status).toBe(404);
   expect((await p.call("DELETE", `/api/materials/${mine}`)).status).toBe(200);
+});
+
+test("a label never cuts off the end of a metal's name, where the gauge is", async () => {
+  const p = await signUp(), on = async (name: string) => { const m = await material(p, name); await p.ok("POST", "/api/pieces", { material_id: m, shape: rect(500, 400) }); };
+  await on("Sample G90 galvanized 16 ga"); await on("Hot rolled pickled and oiled A1011 CS type B steel sheet 14 ga");
+  for (const on of ["", "?on=roll"]) { const text = pdfText(await (await p.get(`/api/labels${on}`)).arrayBuffer()); expect(text).toContain("Sample G90 galvanized 16 ga"); expect(text).toMatch(/Hot rolled.*\.\.\..*14 ga/); }
+});
+
+test("a leftover's ticket and label give its size without a strip that is too narrow to keep", async () => {
+  const p = await signUp(), m = await material(p, "Strip steel"), q = (v: number) => v * 25.4, shape = { outer: [[0, 0, 0], [q(28.1875), 0, 0], [q(28.1875), q(26), 0], [q(0.1875), q(26), 0], [q(0.1875), q(48), 0], [0, q(48), 0]], holes: [] };
+  await p.ok("POST", "/api/pieces", { material_id: m, shape, location: "Rack A" }); await p.ok("POST", "/api/pieces", { material_id: m, shape: rect(q(20), q(30)) });
+  const text = pdfText(await (await p.get("/api/labels")).arrayBuffer()); expect(text).toContain('28 3/16" x 48" overall'); expect(text).toContain('28 3/16" x 26" without the narrow strip'); expect(text.match(/overall/g)).toHaveLength(1); expect(text).toContain("Rack A");
+  const s = await firstPlan(p), l = s.layouts[0], d = JSON.parse(l.data) as LayoutData; db().prepare("update layout set data = ? where id = ?").run(JSON.stringify({ ...d, leftovers: [{ ...d.leftovers[0], shape }] }), l.id);
+  expect(pdfText(await (await p.get(`/api/layouts/${l.id}/file?what=ticket`)).arrayBuffer())).toMatch(/28 3\/16" x 48" overall, 28 3\/16" x 26" without the narrow strip, [\d.]+ sq ft/);
 });

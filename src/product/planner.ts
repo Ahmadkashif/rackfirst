@@ -57,7 +57,7 @@ export function startPlan(ws: { id: string; data: Scoped; userName: string }, op
     kept: keep.map(l => ({ material: l.material_id, stock: l.piece_id ?? l.sheet_size_id!, parts: (JSON.parse(l.data) as LayoutData).parts.map(({ id, deg, mirror, x, y }) => ({ id, deg, mirror, x, y })) })),
   };
   const number = (old?.number ?? 0) + 1;
-  const plan = data.insert<PlanRow>("plan", { number, status: "running", made_by: ws.userName, input: { gap: shop.gap, margin: shop.margin, unit: shop.unit, currency: shop.currency, parts: count, pieces: rack.length } });
+  const plan = data.insert<PlanRow>("plan", { number, status: "running", made_by: ws.userName, input: { gap: shop.gap, margin: shop.margin, minWidth: shop.min_width, unit: shop.unit, currency: shop.currency, parts: count, pieces: rack.length } });
   const names = Object.fromEntries(parts.map(p => [p.id, { name: p.name, job: p.job }])), shared = new SharedArrayBuffer(4), began = Date.now();
 
   let end!: () => void; const finished = new Promise<void>(r => { end = r; });

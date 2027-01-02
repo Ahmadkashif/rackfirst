@@ -35,6 +35,7 @@ export function MaterialForm({ unit, currency, material }: { unit: Unit; currenc
     }}>
       <p className="field"><label htmlFor={`m-${id}`}>Material</label><input id={`m-${id}`} value={name} required maxLength={80} onChange={e => setName(e.target.value)} placeholder={unit === "in" ? "3/16 A36" : "S235 5 mm"} /></p>
       <fieldset><legend>Sheets you buy</legend>
+        <p><small>The width is the side along the grain.</small></p>
         {rows.map((r, i) => <div className="row end" key={i} style={{ marginBottom: "0.75rem" }}><Size label="Width" unit={unit} value={r.w} set={w => edit(i, { w })} /><Size label="Height" unit={unit} value={r.h} set={h => edit(i, { h })} /><div className="field"><label htmlFor={`${id}-${i}`}>Price, {currency}</label><input id={`${id}-${i}`} inputMode="decimal" value={r.price} onChange={e => edit(i, { price: e.target.value })} /></div><button type="button" className="plain" aria-label={`Remove sheet ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button></div>)}
         <button type="button" onClick={() => setRows([...rows, { w: "", h: "", price: "" }])}>Add a sheet size</button></fieldset>
       <p role="alert" data-part="error">{error}</p><p role="status">{say}</p>

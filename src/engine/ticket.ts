@@ -19,7 +19,7 @@ export function shown(parts: Named[]): { parts: Shown[]; kinds: { no: number; id
 }
 /** "Straight cut, 24" from the left edge" and the like. */
 export function cutWords(cut: [number, number][], say: (mm: number) => string): string {
-  if (!cut.length) return "Falls out of a part. No extra cut.";
+  if (!cut.length) return "Falls out of a part. No extra cut";
   if (cut.length === 2) { const [a, b] = cut; return Math.abs(a[0] - b[0]) < 0.01 ? `Straight cut from bottom to top, ${say(a[0])} from the left` : `Straight cut from side to side, ${say(a[1])} from the bottom`; }
   return `Two cuts that meet ${say(cut[1][0])} from the left and ${say(cut[1][1])} from the bottom`;
 }

@@ -24,6 +24,7 @@ test("the sample's jobs are due by the visitor's day, and the export is named by
   const first = async (zone: string) => { const s = await signUp(); setZone({ id: s.ws }, zone); await seedSample({ id: s.ws, data: scoped(s.ws) }); return { s, due: (db().prepare("select due from job where workspace_id = ? order by due").all(s.ws) as { due: string }[]).map((j) => j.due) }; };
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-15T01:00:00Z") });
   const la = await first("America/Los_Angeles"), tokyo = await first("Asia/Tokyo");
-  expect(la.due[0]).toBe("2027-01-11"); expect(tokyo.due[0]).toBe("2027-01-12");
+  // two working days back from Thursday in Los Angeles, and from Friday in Tokyo
+  expect(la.due[0]).toBe("2027-01-12"); expect(tokyo.due[0]).toBe("2027-01-13");
   expect((await la.s.get("/api/workspace/export")).headers.get("content-disposition")).toContain("export-2027-01-14.zip");
 });

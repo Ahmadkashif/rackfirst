@@ -30,6 +30,15 @@ export function wide(r: Region[], width: number): Region[] {
   const core = offset(r, -width / 2 + 0.01, "pointed");
   return core.length ? combine("both", offset(core, width / 2, "pointed"), r) : [];
 }
+/** The box around a piece without its arms and strips that are narrower than `width`. Null if it has none, or nothing else. */
+export function withoutStrips(piece: Region, width: number): { w: number; h: number } | null {
+  const use = biggest(wide([piece], width)); if (!use) return null;
+  const a = box(piece.outer), b = box(use.outer), w = b.x1 - b.x0, h = b.y1 - b.y0;
+  if (a.x1 - a.x0 - w <= 2 && a.y1 - a.y0 - h <= 2) return null;
+  // the sharp tip of a triangle is narrow too, but it isn't a strip: a strip fills the box around it
+  const inner: Region = { outer: [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]], holes: [] };
+  return combine("minus", [piece], [inner]).some(r => { const c = box(r.outer), all = (c.x1 - c.x0) * (c.y1 - c.y0); return Math.max(c.x1 - c.x0, c.y1 - c.y0) > 2 && regionArea(r) > all * 0.7; }) ? { w, h } : null;
+}
 const biggest = (r: Region[]) => r.reduce<Region | null>((m, g) => (!m || regionArea(g) > regionArea(m) ? g : m), null);
 
 /**

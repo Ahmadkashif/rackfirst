@@ -34,7 +34,7 @@ export default function Home() {
       <section className="band" aria-labelledby="money"><div className="wrap">
         <h2 id="money">The answer is a shopping list</h2><p className="lead">You see what to order, and what the same parts would have cost from new sheet alone, at the prices you pay.</p>
         <table className="bill"><caption>The sample shop&apos;s week. The shop is made up. The fitting is done by the program.</caption><thead><tr><th scope="col">Material</th><th scope="col">New sheet only</th><th scope="col">Rack first</th></tr></thead><tbody>
-          <tr><th scope="row">Steel 3/16</th><td><i className="sheet" />1 sheet, $385</td><td>Nothing to buy</td></tr><tr><th scope="row">Stainless 11 ga</th><td><i className="sheet" />1 sheet, $610</td><td>Nothing to buy</td></tr><tr><th scope="row">Aluminum 1/8</th><td><i className="sheet" />1 sheet, $295</td><td><i className="sheet" />1 sheet, $295</td></tr></tbody>
+          <tr><th scope="row">A36 steel 3/16</th><td><i className="sheet" />1 sheet, $385</td><td>Nothing to buy</td></tr><tr><th scope="row">304 stainless 11 ga</th><td><i className="sheet" />1 sheet, $610</td><td>Nothing to buy</td></tr><tr><th scope="row">5052 aluminum 1/8</th><td><i className="sheet" />1 sheet, $295</td><td><i className="sheet" />1 sheet, $295</td></tr></tbody>
           <tfoot><tr><th scope="row">To buy</th><td>$1,290</td><td>$295</td></tr></tfoot></table>
       </div></section>
       <section className="band dark" aria-labelledby="beside"><div className="wrap split-row wideright">
@@ -48,7 +48,7 @@ export default function Home() {
         <p>New sheets needed in six test weeks. The part shapes are public, and the rack of 16 pieces is made up. Your rack and your parts will give other numbers. <Link href="/method" prefetch={false}>How we measured, and where it falls short</Link></p>
       </div></section>
       <section className="band grey last" aria-labelledby="start"><div className="wrap split-row top">
-        <h2 id="start">Start with the five biggest pieces</h2>
+        <h2 id="start">Start with five big pieces</h2>
         <div><p>It takes about as long as measuring them. The trial runs 30 days and needs no card. After that it costs $19 or $39 a month for the whole shop.</p>
         <div className="row"><Link className="go" href="/sign-up" prefetch={false}>Start free for 30 days</Link><Link className="quiet" href="/pricing" prefetch={false}>See pricing</Link></div></div>
       </div><Shelf pieces={[wall[2], wall[4], wall[0], wall[3], wall[5]]} mm={7300} tags /></section>

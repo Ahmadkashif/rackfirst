@@ -42,7 +42,7 @@ export function ListPieces({ unit }: { unit: Unit }) {
   return (
     <div className="stack">
       <form onSubmit={e => { e.preventDefault(); void go(false); }}>
-        <p>Paste rows from a spreadsheet, or choose a CSV file. Columns: material, width, height, quantity, location, heat number. For an L shape add notch width and notch height.</p>
+        <p>Paste rows from a spreadsheet, or choose a CSV file. Columns: material, width, height, quantity, location, heat number. The width is the side along the grain. For an L shape add notch width and notch height.</p>
         <p className="field"><label htmlFor="list">Your list</label><textarea id="list" value={text} onChange={e => { setText(e.target.value); setLook(null); }} placeholder={unit === "in" ? "16 ga steel, 48, 24 1/2, 2, Rack A" : "S235 2 mm, 1200, 600, 2, Rack A"} /></p>
         <p className="field"><label htmlFor="csv">Or a CSV file</label><input id="csv" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" onChange={async e => { const f = e.target.files?.[0]; if (f) { setText(await f.text()); setLook(null); } }} /></p>
         <button type="submit" disabled={busy || !text.trim()}>Check the list</button>
